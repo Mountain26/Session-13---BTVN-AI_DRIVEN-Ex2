@@ -23,7 +23,7 @@ const TIME_RE = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
 const VIETNAM_OFFSET_MS = 7 * 60 * 60 * 1000;
 
 export function getCurrentLocalDateTime(now = new Date()) {
-  const vietnamNow = new Date(now.getTime() + VIETNAM_OFFSET_MS);
+  const vietnamNow = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
   const year = vietnamNow.getUTCFullYear();
   const month = String(vietnamNow.getUTCMonth() + 1).padStart(2, '0');
   const day = String(vietnamNow.getUTCDate()).padStart(2, '0');
