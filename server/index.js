@@ -74,6 +74,17 @@ const serveFrontend = (request, response, pathname) => {
 };
 
 const MAX_TEXT_LENGTH = 100;
+const MAX_BODY_BYTES = 100 * 1024;
+
+const readBody = async (request) => {
+  let raw = '';
+  let size = 0;
+  for await (const chunk of request) {
+    size += chunk.length;
+    if (size <= MAX_BODY_BYTES) raw += chunk;
+  }
+  return size > MAX_BODY_BYTES ? null : raw;
+};
 
 const isValidDate = (date) =>
   typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && addDaysISO(date, 0) === date;
@@ -124,8 +135,8 @@ createServer(async (request, response) => {
   }
 
   if (request.method === 'POST' && url.pathname === '/api/bookings') {
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const raw = await readBody(request);
+    if (raw === null) return send(response, 413, {error: 'Dữ liệu quá lớn'});
     let body;
     try {
       body = JSON.parse(raw) || {};
@@ -215,8 +226,8 @@ createServer(async (request, response) => {
   const cancelMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/cancel$/);
   if ((request.method === 'PATCH' || request.method === 'POST') && cancelMatch) {
     const bookingId = Number(cancelMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const raw = await readBody(request);
+    if (raw === null) return send(response, 413, {error: 'Dữ liệu quá lớn'});
     let scope = 'single';
     if (raw.trim()) {
       let parsed;
@@ -265,8 +276,8 @@ createServer(async (request, response) => {
   const rescheduleMatch = url.pathname.match(/^\/api\/bookings\/(\d+)\/reschedule$/);
   if (request.method === 'PATCH' && rescheduleMatch) {
     const bookingId = Number(rescheduleMatch[1]);
-    let raw = '';
-    for await (const chunk of request) raw += chunk;
+    const raw = await readBody(request);
+    if (raw === null) return send(response, 413, {error: 'Dữ liệu quá lớn'});
     let payload;
     try {
       payload = (raw.trim() && JSON.parse(raw)) || {};
