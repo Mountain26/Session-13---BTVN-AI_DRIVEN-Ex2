@@ -81,7 +81,9 @@ const isValidDate = (date) =>
 const isFilledText = (value) =>
   typeof value === 'string' && value.trim() !== '' && value.length <= MAX_TEXT_LENGTH;
 
-const roomExists = (roomId) => Boolean(db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId) || 0));
+const roomExists = (roomId) =>
+  (typeof roomId === 'number' || typeof roomId === 'string') &&
+  Boolean(db.prepare('SELECT id FROM rooms WHERE id = ?').get(Number(roomId) || 0));
 
 const isValidBookingInput = ({roomId, owner, title, date, startTime, endTime}) =>
   roomExists(roomId) &&
